@@ -10,6 +10,7 @@ import time
 import datetime
 from gemlog.gemlog_aux import check_lags
 from gemlog.gemlog_aux import _interpolate_stream
+from gemlog.aspen_log import find_aspen_logs
 from io import StringIO 
 import pdb
 from fpdf import FPDF
@@ -68,6 +69,25 @@ def _min_starttime(SN_list, path):
     # find maximum start time index
     # find minimum end time index
     # return max starttime and min endtime
+
+def _gps_cycle_seconds(path, SN):
+    """GPS cycle length (s) from the config (C) line of SN's raw files: Aspen log files in path itself (where
+    extract_aspen_logs reads them by default), or Gem/older Aspen raw files in path/raw (gemconvert's default input).
+    None if no raw files for SN are found there."""
+    for rawpath in [path, os.path.join(path, 'raw')]:
+        candidates = find_aspen_logs(rawpath, SN) + sorted(glob.glob(os.path.join(rawpath, 'FILE[0-9][0-9][0-9][0-9].???')))
+        for fn in candidates:
+            try:
+                if not fn.endswith('.log') and gemlog.core._read_SN(fn) != SN:
+                    continue
+                if gemlog.core._read_format_version(fn).startswith('Aspen'):
+                    config = gemlog.core._read_config_aspen(fn)
+                else:
+                    config = gemlog.core._read_config_gem(fn)
+                return 60 * int(config['gps_cycle'])
+            except Exception: # unreadable or corrupt file: try the next one
+                continue
+    return None
 
 def unique(list1):
     unique, index = np.unique(list1, return_index=True)
@@ -606,7 +626,10 @@ def verify_huddle_test(path, SN_list = [], SN_to_exclude = [], individual_only =
             #plot GPS histogram for runtime
             #change plotting options 
         gps_on = metadata.gpsOnFlag
-        time_cycle = 900 # seconds in cycle (15 minutes)
+        time_cycle = _gps_cycle_seconds(path, SN) # seconds in cycle
+        if time_cycle is None:
+            time_cycle = 900 # 15 minutes, the usual default, if the raw files (and their config) aren't found
+            print(f'{SN}: no raw files found in {path} or {path}/raw, so the GPS on-time ratio assumes 15-minute GPS cycles')
         gps_proportion = np.sum(gps_on)/len(gps_on) * time_cycle # time proportion that GPS is on
         if gps_proportion > 180:
             gps_proportion = 180
@@ -880,7 +903,7 @@ def verify_huddle_test(path, SN_list = [], SN_to_exclude = [], individual_only =
     trouble.append(f"""OVERRUNS TROUBLESHOOTING: Overrun problems are a more serious symptom of the same problems that cause FIFO issues. Consistent overrun problems could be due to communication problems with the memory card. In this case, try a different card (SanDisk brand strongly preferred). If that doesn't fix it, the problem may be due to poor connections between the microcontroller and card, or problems with the microcontroller. This is all speculative because overruns are uncommon and have not been studied in any detail.""")
 
     ## GPS Runtime
-    info.append(f"""'GPS RUNTIME' and 'GPS ON-TIME RATIO' INFO: These tests ensure that the GPS runs for a reasonable length of time over the course of the test. The first GPS cycle is long (9-15 minutes) due to the need to listen to a complete almanac transmission from the satellites. Subsequent cycles are just long enough to record 20 GPS fixes; given the 10-30 seconds typically needed to find a fix, the GPS should run for about 30-50 seconds per 15-minute cycle. The 'GPS run time' stat is the average duration of GPS cycles after the first one, and the similar 'GPS ON-TIME RATIO' stat averages the run time of the GPS over the entire recording period in units of seconds per 15-minute GPS cycle.""")
+    info.append(f"""'GPS RUNTIME' and 'GPS ON-TIME RATIO' INFO: These tests ensure that the GPS runs for a reasonable length of time over the course of the test. The first GPS cycle is long (9-15 minutes) due to the need to listen to a complete almanac transmission from the satellites. Subsequent cycles are just long enough to record 20 GPS fixes; given the 10-30 seconds typically needed to find a fix, the GPS should run for about 30-50 seconds per cycle. The 'GPS run time' stat is the average duration of GPS cycles after the first one, and the similar 'GPS ON-TIME RATIO' stat averages the run time of the GPS over the entire recording period in units of seconds per GPS cycle (gps_cycle in the raw files' config line, or 15 minutes if the raw files aren't in the project folder or its raw subfolder).""")
     trouble.append(f"""GPS TROUBLESHOOTING: Ensure that the test site has good GPS signal (many sites that are secure and convenient for testing have very poor views of the sky). A GPS with a fix blinks red briefly once every 15 seconds, and the logger connected to it should be blinking blue 3x/second if it's getting all the information from the GPS. If GPS signal is strong but a logger is running for long periods of time, a communication issue between GPS and microcontroller is the most likely explanation. Check that all GPS terminal screws are tight and that the GPS does not somehow have a short circuit to another component. There may be a poor connection along the three GPS communication pins.""")
 
     ## mA polarity (Aspen-only; Gem boards do not report a current-sensor mA reading)
