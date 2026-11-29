@@ -13,3 +13,17 @@ build
 
 # general python
 __pycache__
+
+# test, coverage and build outputs
+.coverage
+.eggs/
+*.egg-info/
+# figures, reports and temp files that the tests write into data/test_data
+data/test_data/*/figures/
+data/test_data/*/reports/
+data/test_data/**/tmp.csv
+
+# editor backups and lock files
+*~
+\#*#
+.~lock.*#
