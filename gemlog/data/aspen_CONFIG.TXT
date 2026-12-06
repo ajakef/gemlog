@@ -12,7 +12,7 @@ sample_rate = 200         # samples per second: 100, 200, 400, 800, 1000, 2000, 
 
 # ---- GPS ----
 gps_mode = 1              # 1 or cycled, 2 or on (always on), 3 or off, 4 or adaptive (cycle length auto-adjusted). Default 1
-gps_cycle_minutes = 30    # minutes between GPS wake-ups (modes 1 and 4), 1-255. Default 30
+gps_cycle_minutes = 15    # minutes between GPS wake-ups (modes 1 and 4), 1-255. Default 15
 gps_quota = 20            # PPS pulses the clock collects at each wake-up, 1-255. Default 20
 #gps_settle_s = 20        # seconds after each wake-up before PPS pulses are used, 0-120
 

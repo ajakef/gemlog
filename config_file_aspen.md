@@ -54,7 +54,7 @@ check_aspen_config E:/
 | Setting | Values | Default | What it does |
 |---|---|---|---|
 | `gps_mode` | 1 or `cycled`, 2 or `on`, 3 or `off`, 4 or `adaptive` | 1 | `cycled`: the GPS wakes up every `gps_cycle_minutes` to correct the clock, then sleeps (saves power). `on`: always on. `off`: no GPS (no absolute time). `adaptive`: cycled, with the cycle length adjusted to keep timing errors small. |
-| `gps_cycle_minutes` | 1-255 | 30 | Minutes between GPS wake-ups (modes 1 and 4). |
+| `gps_cycle_minutes` | 1-255 | 15 | Minutes between GPS wake-ups (modes 1 and 4). The default was 30 before firmware 1.0.1-0. |
 | `gps_quota` | 1-255 | 20 | How many GPS time pulses the clock collects at each wake-up before the GPS sleeps again. |
 | `gps_settle_s` | 0-120 | 20 | Seconds after each wake-up before GPS time pulses are used (the first ones can be off by a millisecond). |
 
@@ -207,7 +207,8 @@ The logger's startup log names its firmware version (`Firmware: 1.0.0-34_...`).
   mistake in the first setting line (`gains: 128`) makes the logger read the whole file as positional and use every
   default without a message; a sequence file without `run_minutes` runs for 60 minutes; `-` after an earlier value of
   the same setting doesn't restore the default; and the default gains are 128, 32, 32, 32.
-- **1.0.0-34 and later**: as described on this page.
+- **1.0.0-34 to 1.0.0-59**: as described on this page, except that the default `gps_cycle_minutes` is 30.
+- **1.0.1-0 and later**: as described on this page.
 
 ### The original positional format
 
