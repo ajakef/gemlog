@@ -661,7 +661,10 @@ def _check_bytes(data, file_name):
                 effective['channel%d' % (i + 1)] = codes[i]
                 break
     if rate >= 4000 and effective['bluetooth']:
-        result.notes.append('Bluetooth stays off at 4000 sps.')
+        # Firmware 1.0.3-50+ keeps Bluetooth on at 4000 sps for checks, settings and firmware updates, without live
+        # data; older firmware turns it off there.
+        result.notes.append('At 4000 sps Bluetooth sends no live data (checks, settings and firmware updates still '
+                            'work; firmware before 1.0.3-50 turns Bluetooth off).')
     result.settings = effective
     return result
 

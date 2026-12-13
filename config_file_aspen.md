@@ -47,7 +47,7 @@ check_aspen_config E:/
 | Setting | Values | Default | What it does |
 |---|---|---|---|
 | `gains` | 1 to 4 of 0, 1, 2, 4, 8, 16, 32, 64, 128, separated by commas | `128, 128, 128, 128` | Gain of channels 1-4 (channel 1 is the infrasound sensor; 2-4 the geophone's Z, N, E). 0 turns a channel off. Listing fewer than four turns the rest off, so `gains = 128` records infrasound only. At least one channel must be on. |
-| `sample_rate` | 100, 200, 400, 800, 1000, 2000, 4000 | 200 | Samples per second. At 4000, only channel 1 records (and Bluetooth stays off). |
+| `sample_rate` | 100, 200, 400, 800, 1000, 2000, 4000 | 200 | Samples per second. At 4000, only channel 1 records, and Bluetooth sends no live data (checks, settings and firmware updates still work; firmware before 1.0.3-50 turns Bluetooth off). |
 
 ### GPS
 
