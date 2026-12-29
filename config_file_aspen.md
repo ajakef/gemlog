@@ -47,7 +47,8 @@ check_aspen_config E:/
 | Setting | Values | Default | What it does |
 |---|---|---|---|
 | `gains` | 1 to 4 of 0, 1, 2, 4, 8, 16, 32, 64, 128, separated by commas | `128, 128, 128, 128` | Gain of channels 1-4 (channel 1 is the infrasound sensor; 2-4 the geophone's Z, N, E). 0 turns a channel off. Listing fewer than four turns the rest off, so `gains = 128` records infrasound only. At least one channel must be on. |
-| `sample_rate` | 100, 200, 400, 800, 1000, 2000, 4000 | 200 | Samples per second. At 4000, only channel 1 records, and Bluetooth sends no live data (checks, settings and firmware updates still work; firmware before 1.0.3-50 turns Bluetooth off). |
+| `sample_rate` | 100, 200, 400, 800, 1000, 2000, 4000 | 200 | Samples per second. At 4000, firmware before 1.0.3-89 records only channel 1, and Bluetooth sends no live data (checks, settings and firmware updates still work; firmware before 1.0.3-50 turns Bluetooth off). |
+| `adc_bias` | 0/1 | 1 | Channels 2-4: 1 holds the sensor inputs at a steady voltage, which geophones need on boards without input bias resistors. Set 0 if external sensors share a battery or ground, because current flowing between them would add noise. Needs firmware 1.0.3-89 or later; older firmware reports it as an unknown setting and ignores it. |
 
 ### GPS
 
@@ -130,7 +131,7 @@ What counts as a mistake:
 - a setting given twice (the later line is used);
 - a line longer than 199 characters;
 - `run_minutes` or a `test_` setting in `CONFIG.TXT` (they only work in config sequence files, below);
-- channels 2-4 turned on at 4000 samples per second;
+- channels 2-4 turned on at 4000 samples per second (firmware before 1.0.3-89 only);
 - two channels that are on with the same code;
 - a file saved as UTF-16 ("Unicode"): the logger uses every default.
 

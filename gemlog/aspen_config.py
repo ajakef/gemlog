@@ -638,11 +638,8 @@ def _check_bytes(data, file_name):
     effective.update(settings)
     gains = [effective['gain%d' % i] for i in range(1, 5)]
     rate = effective['sample_rate']
-    if rate >= 4000 and (gains[0] == 0 or any(gains[1:])):
-        result.errors.append('Error: %d sps records channel 1 only; channels 2-4 off' % rate)
-        gains = [gains[0] or 128, 0, 0, 0]
-        for i, g in enumerate(gains):
-            effective['gain%d' % (i + 1)] = g
+    if rate >= 4000 and any(gains[1:]):  # all four channels from firmware 1.0.3-89
+        result.warnings.append('Firmware before 1.0.3-89 records channel 1 only at %d sps (channels 2-4 off)' % rate)
     for name in ('network', 'location'):
         if effective[name] == '-':
             effective[name] = ''

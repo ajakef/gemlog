@@ -82,8 +82,9 @@ def test_named_file_mistakes_are_the_loggers_messages():
 
 def test_startup_checks():
     result = check_aspen_config(text = 'sample_rate = 4000\ngains = 128, 32\n', verbose = False)
-    assert 'Error: 4000 sps records channel 1 only; channels 2-4 off' in result.errors
-    assert result.settings['gain2'] == 0
+    assert result.ok
+    assert 'Firmware before 1.0.3-89 records channel 1 only at 4000 sps (channels 2-4 off)' in result.warnings
+    assert result.settings['gain2'] == 32
     result = check_aspen_config(text = 'channels = HDF, HDF\n', verbose = False)
     assert 'Error: channel 2 has the same code as channel 1; using XX2' in result.errors
     result = check_aspen_config(text = 'sample_rate = 400\n', verbose = False)

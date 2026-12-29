@@ -8,7 +8,8 @@
 # ---- What to record ----
 gains = 128, 128, 128, 128 # channels 1-4: 0 (off), 1, 2, 4, 8, 16, 32, 64, or 128. Default 128, 128, 128, 128
                           # Listing fewer than 4 turns the rest off, so "gains = 128" is infrasound only
-sample_rate = 200         # samples per second: 100, 200, 400, 800, 1000, 2000, or 4000 (channel 1 only). Default 200
+sample_rate = 200         # samples per second: 100, 200, 400, 800, 1000, 2000, or 4000. Default 200
+#adc_bias = 1             # channels 2-4: 1 or on for geophones; 0 or off if external sensors share a battery or ground
 
 # ---- GPS ----
 gps_mode = 1              # 1 or cycled, 2 or on (always on), 3 or off, 4 or adaptive (cycle length auto-adjusted). Default 1
