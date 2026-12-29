@@ -203,6 +203,12 @@ def _gain_list(text):
     return gains
 
 
+def _on_off_list(text):
+    """parseOnOffList: exactly four comma-separated 0/1 values, returned as written ('0,1,1,1'); None if not."""
+    fields = text.split(',')
+    return text if len(fields) == 4 and all(f in ('0', '1') for f in fields) else None
+
+
 def _code_assignment(name, text):
     """A SEED code setting (network, station, location, channel1-4): [name, code or '-'], or None."""
     s = _load_spec()['by_name'][name]
@@ -217,7 +223,7 @@ def parse_line(line):
     What the logger makes of one line of a named config file (parseConfigFileLine), comment already removed. Returns
     a dict: status ('ok', 'blank', 'no_equals', 'unknown_name', 'test_setting', 'extra_text' or 'bad_value'), name
     and value (as written, for messages), assignments (a list of [setting, value]: gain1-4, channel1-4, network,
-    station, location take '-' for the default, everything else a number), and suggestion (for unknown names).
+    station, location take '-' for the default; adc_bias is text such as '0,1,1,1'; everything else a number), and suggestion (for unknown names).
     """
     spec = _load_spec()
     out = {'status': 'blank', 'name': '', 'value': '', 'assignments': [], 'suggestion': None}
@@ -285,6 +291,10 @@ def parse_line(line):
         gains = _gain_list(value)
         if gains is not None:
             items = [['gain%d' % (i + 1), g] for i, g in enumerate(gains)]
+    elif kind == 'on_off_list':
+        flags = _on_off_list(value)
+        if flags is not None:
+            items = [[name, flags]]
     elif kind == 'channels':
         entries = value.split(',')
         if len(entries) <= 4 and all(len(e) <= 8 for e in entries):
@@ -565,6 +575,7 @@ class AspenConfigCheck:
             out.append('    gains %s; %s sps; gps_mode %s, cycle %s min, quota %s, settle %s s' % (
                 ', '.join(str(s['gain%d' % i]) for i in range(1, 5)), s['sample_rate'], s['gps_mode'],
                 s['gps_cycle_minutes'], s['gps_quota'], s['gps_settle_s']))
+            out.append('    ADC bias (channels 1-4) %s' % s['adc_bias'].replace(',', ', '))
             out.append('    SEED codes %s.%s.%s, channels %s' % (
                 s['network'] or '(blank)', s['station'], s['location'] or '(blank)',
                 ', '.join(s['channel%d' % i] for i in range(1, 5))))
@@ -629,7 +640,7 @@ def _check_bytes(data, file_name):
     # The settings as the logger would use them: defaults, then the file, then what setup() does at startup.
     effective = {}
     for s in spec['settings']:
-        if s['type'] == 'number' and 'default' in s and s['config_txt']:
+        if s['type'] in ('number', 'on_off_list') and 'default' in s and s['config_txt']:
             effective[s['name']] = s['default']
     for i, g in enumerate(spec['by_name']['gains']['default']):
         effective['gain%d' % (i + 1)] = g
